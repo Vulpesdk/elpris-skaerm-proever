@@ -11,4 +11,3 @@ in `packages/update.yaml`, the version number, and
 - 1.0.4: stops with `abort()` at start
 - 1.0.5: looks for updates in a folder that does not exist
 - 1.0.6: nothing else, so it works
-- 1.0.91: not broken. The coming version 1.0.11, put here for an hour to try updating before the setup page; its source comes with that release

@@ -1,2 +1,2 @@
-version: 1.0.93
-file: proeve-1.0.93.bin
+version: 1.0.6
+file: proeve-1.0.6.bin
