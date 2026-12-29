@@ -123,11 +123,11 @@ Google Kalender.</p></details>
 <small class="need" id="moved" role="status"></small>
 <input type="hidden" name="instead" id="instead" value="prices">
 <input type="hidden" name="picked" id="picked" value="">
-<label><input type="radio" name="front" value="prices" data-needs="prices calendar" data-label="Elpris og kalender" checked><span><b>Elpris og kalender</b><small>Prisen nu, de næste timer og ugens aftaler</small><small class="need" hidden></small><img src="billeder/prices.png" width="320" height="192" loading="lazy" alt=""></span></label>
-<label><input type="radio" name="front" value="prices_wide" data-needs="prices" data-label="Kun elpris"><span><b>Kun elpris</b><small>Prisen nu og de næste timer, vist stort</small><small class="need" hidden></small><img src="billeder/prices_wide.png" width="320" height="192" loading="lazy" alt=""></span></label>
-<label><input type="radio" name="front" value="prices_weather" data-needs="prices weather" data-label="Elpris og vejr"><span><b>Elpris og vejr</b><small>Prisen nu, de næste timer og ugens vejr</small><small class="need" hidden></small><img src="billeder/prices_weather.png" width="320" height="192" loading="lazy" alt=""></span></label>
-<label><input type="radio" name="front" value="calendar" data-needs="calendar" data-label="Kalender"><span><b>Kalender</b><small>Dagens og ugens aftaler, med elprisen i hjørnet</small><small class="need" hidden></small><img src="billeder/calendar.png" width="320" height="192" loading="lazy" alt=""></span></label>
-<label><input type="checkbox" name="prices" data-label="Elpriser" data-mod="prices" checked><span><b>Elpriser</b><small>Slå dem fra, hvis skærmen kun skal vise jeres kalender</small><small class="need" hidden></small></span></label>
+<label><input type="radio" name="front" value="prices_wide" data-nr="1" data-needs="prices" data-label="Kun elpris"><span><b>Kun elpris</b><small>Prisen nu og de næste timer, vist stort</small><small class="need" hidden></small><img src="billeder/prices_wide.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<label><input type="radio" name="front" value="prices_weather" data-nr="2" data-needs="prices weather" data-label="Elpris og vejr"><span><b>Elpris og vejr</b><small>Prisen nu, de næste timer og ugens vejr</small><small class="need" hidden></small><img src="billeder/prices_weather.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<label><input type="radio" name="front" value="prices" data-nr="0" data-needs="prices calendar" data-label="Elpris og kalender" checked><span><b>Elpris og kalender</b><small>Prisen nu, de næste timer og ugens aftaler</small><small class="need" hidden></small><img src="billeder/prices.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<label><input type="radio" name="front" value="calendar" data-nr="3" data-needs="calendar" data-label="Kalender"><span><b>Kalender</b><small>Dagens og ugens aftaler, med elprisen i hjørnet</small><small class="need" hidden></small><img src="billeder/calendar.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<i hidden data-mod="prices"></i>
 <i hidden data-mod="weather" data-text="place" data-hint="Skriv først dit postnummer under »Dit hjem«"></i>
 <i hidden data-mod="calendar" data-text="ics" data-hint="Sæt først et kalenderlink ind under »Dit hjem«"></i>
 </section>
@@ -302,7 +302,7 @@ Google Kalender.</p></details>
 <div class="bar"><span id="w_page_month"></span><button type="button" class="pill show" data-key="page_month" id="v_page_month">Skjul siden</button></div>
 </section>
 <input type="hidden" name="grey" id="grey" value="">
-<input type="hidden" name="was_on" id="was_on" value="prices page_costs page_weather page_calendar page_month">
+<input type="hidden" name="was_on" id="was_on" value="page_costs page_weather page_calendar page_month">
 <input type="hidden" name="was_order" id="was_order" value="page_costs page_weather page_calendar page_month">
 <input type="hidden" name="order" id="order" value="page_costs page_weather page_calendar page_month">
 <input type="hidden" name="was_grid" id="was_grid" value="radius_c">
@@ -328,14 +328,14 @@ d.className='msg done';d.textContent='Gemt (kun demo). På den rigtige skærm vi
 location.hash='_';scrollTo(0,0)},true)</script>
 <script>{
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],box=n=>document.querySelector('[name="'+n+'"]'),mod=n=>document.querySelector('[data-mod='+n+']'),
-form=document.forms[0],fronts=all('[name=front]'),post=$('post'),found=$('found');
+form=document.forms[0],fronts=all('[name=front]').sort((a,b)=>a.dataset.nr-b.dataset.nr),post=$('post'),found=$('found');
 let before='',picked=false,want=(fronts.find(f=>'chosen'in f.dataset)||fronts[0]||{}).value;const start=(fronts.find(f=>f.checked)||{}).value;
 all('[data-like]').forEach(s=>{const v=s.value;s.querySelectorAll('[data-copy]').forEach(o=>o.remove());
 s.append(...[...$(s.dataset.like).querySelectorAll('optgroup')].map(g=>g.cloneNode(true)));s.value=v});
 const fits=i=>!i.dataset.pattern||RegExp(i.dataset.pattern,'i').test(i.value.trim()),
 has=t=>{const i=$(t),r=box('remove_'+t),v=i.value.trim();if(!('secret'in i.dataset))return!!v;
 return v?fits(i):!!i.dataset.saved&&!r.checked},
-lacks=k=>{const b=mod(k),d=b.dataset;return d.text&&!has(d.text)?d.hint:b.checked===false?'Slå »'+d.label+'« til under »Skift forside«':''},
+lacks=k=>{const b=mod(k),d=b&&b.dataset;return !b?'Er ikke med på denne skærm':d.text&&!has(d.text)?d.hint:''},
 pack=n=>all('[data-in='+n+']').map(i=>i.dataset.id?i.dataset.id:i.type=='checkbox'?i.checked?i.value:'':i.value.trim()&&i.dataset.key+'='+i.value.replace(/\s/g,'')).filter(v=>v).join(' '),
 packs=[...new Set(all('[data-in]').map(i=>i.dataset.in))].map(n=>[n,$(n).value,pack(n)]),
 rows=()=>{const e=$('lines');if(!e)return;const own=k=>box2(k).value.trim(),c=$('car').value,d=c!='none'&&$('car2').value!=(c||'average')&&$('car2').value,
@@ -357,7 +357,6 @@ grey=(e,why)=>{e.disabled=!!why;const n=e.parentNode.querySelector('.need');n.te
 text=(i,t)=>{const e=$(i);if(e)e.textContent=t},
 update=()=>{all('[data-pattern]').forEach(i=>{const v=i.value.trim(),sure=RegExp(i.dataset.sure||'','i').test(v);
 $('wrong_'+i.id).hidden=!v||fits(i);$('right_'+i.id).hidden=!v||!fits(i)||!sure;$('unsure_'+i.id).hidden=!v||!fits(i)||sure});
-all('[data-text]').forEach(b=>grey(b,has(b.dataset.text)?'':b.dataset.hint));
 all('[data-module]').forEach(b=>grey(b,lacks(b.dataset.module)));
 fronts.forEach(f=>grey(f,f.dataset.needs.split(' ').filter(k=>k).map(lacks).find(x=>x)||''));
 const w=fronts.find(f=>f.value==want),use=w&&!w.disabled?w:fronts.find(f=>!f.disabled);
@@ -417,6 +416,7 @@ look2=()=>{const w=document.querySelector('.sheet:target');main.forEach(e=>w?e.s
 if(w)w.querySelector('.pill').focus({preventScroll:true});else if(from)from.focus({preventScroll:true})};
 all('a[href^="#s_"]').forEach(a=>a.addEventListener('click',()=>{opened=1;from=a}));
 all('.top .pill').forEach(a=>a.addEventListener('click',e=>{if(opened){e.preventDefault();opened=0;history.back()}}));
-addEventListener('hashchange',look2);
-if($('first')&&!location.hash)setTimeout(()=>{opened=1;location.hash='s_place'},300)
+addEventListener('hashchange',()=>{look2();const o=$('grid')&&$('grid').selectedOptions[0];
+if(!location.hash.startsWith('#s_')&&many&&!looking){many=false;text('h_place','Postnummer '+post.value.trim()+' · '+(o?o.text:''))}});
+if($('first')&&!location.hash)setTimeout(()=>{opened=document.readyState=='complete';location.hash='s_place'},300)
 }</script></html>
