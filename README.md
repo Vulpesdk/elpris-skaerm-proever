@@ -11,3 +11,5 @@ in `packages/update.yaml`, the version number, and
 - 1.0.4: stops with `abort()` at start
 - 1.0.5: looks for updates in a folder that does not exist
 - 1.0.6: nothing else, so it works
+
+`demo/` is a demonstration of the setup page with invented data. It saves nothing.

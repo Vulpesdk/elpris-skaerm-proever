@@ -1,0 +1,414 @@
+<!doctype html><html lang="da"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Din skærm</title>
+<style>:root{color-scheme:light dark;--line:#8885;--card:#8881}*{box-sizing:border-box}[hidden]{display:none!important}
+body{font:17px system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:1rem 1rem 7rem}h1{font-size:1.7rem;margin:.2rem 0 .8rem}h2{font-size:1.15rem;margin:1.7rem 0 .3rem}
+a{color:inherit}small{display:block;opacity:.8;margin:.2rem 0}.need{font-weight:600;opacity:1}img{display:block;width:100%;height:auto;border-radius:4px}
+.frame{background:#d9d9d4;border-radius:14px;padding:10px 10px 18px;box-shadow:0 2px 10px #0004}.bar{display:flex;align-items:center;gap:.8rem;margin:.7rem 0}.bar>:first-child{flex:1}
+.pill{border:1px solid #888;border-radius:99px;padding:.6rem 1.1rem;font-weight:600;text-decoration:none;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.7rem 0}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem;text-decoration:none}
+.card b{display:block;font-size:.95rem;margin-top:.4rem}.card small{margin:0;font-size:.85rem}#off img{filter:grayscale(1);opacity:.35}
+.list{background:var(--card);border-radius:14px;padding:0 1rem;margin:.7rem 0}.row{display:flex;align-items:center;gap:.7rem;min-height:58px;border-bottom:1px solid var(--line);text-decoration:none}
+.row:last-child{border:0}.row>:nth-child(2){flex:1}a.row:after{content:"›";opacity:.5;font-size:1.4rem}.row small{margin:0}
+.sheet{display:none;position:fixed;inset:0;overflow:auto;background:Canvas;z-index:2;padding:0 1rem 3rem}.sheet:target{display:block}.sheet>*{max-width:30rem;margin-left:auto;margin-right:auto}
+.top{position:sticky;top:0;background:Canvas;display:flex;align-items:center;min-height:64px;z-index:1}.top h2{flex:1;margin:0;font-size:1.25rem}
+label{display:flex;gap:.7rem;min-height:44px;padding:.4rem 0}label b{font-weight:600}.above{align-items:end;min-height:0;margin-top:.8rem}:disabled+span b{opacity:.6}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none;margin:.1rem 0}
+input[type=text],button,select{font:inherit;width:100%;min-height:48px;border-radius:8px;border:1px solid #888;padding:.4rem .7rem}
+button{background:#1e3e96;color:#fff;border:0;font-weight:600}button.bad,.bad{background:#a32020}button:disabled{opacity:.6}
+.save{position:fixed;left:0;right:0;bottom:0;background:Canvas;border-top:1px solid var(--line);padding:.7rem 1rem}.save>*{max-width:30rem;margin:0 auto}
+.kwh i{font-style:normal}.kwh{display:flex;align-items:center;gap:.6rem;min-height:56px}.kwh>span,.kwh>label{flex:1}.kwh input[type=text]{width:5.5rem;text-align:right}span.above{display:block}
+.move,.show{width:48px;flex:none;padding:0;background:none;color:inherit;border:1px solid #888}.show{width:auto;padding:0 1.1rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.8rem 0}.tiles label{padding:0;position:relative}.tiles input{position:absolute;opacity:0}
+.tiles span{flex:1;border:2px solid var(--line);border-radius:14px;min-height:92px;padding:.7rem .2rem;text-align:center;font-size:.88rem}.tiles i{display:block;font-style:normal;font-size:1.7rem}
+.tiles :checked+span{border-color:#2f5bd0;background:#2f5bd033;font-weight:600}.tiles :checked+span:after{content:"✓";position:absolute;right:6px;top:6px;width:20px;border-radius:9px;background:#2f5bd0;color:#fff;font-size:.8rem}
+.tiles :focus-visible+span{outline:3px solid #2f5bd0}.tiles :disabled+span{opacity:.4}
+summary{padding:.65rem 0}details p,ol{margin:.4rem 0}ol{padding-left:1.4rem}li{margin:.3rem 0}.here{overflow-wrap:anywhere}
+.msg{border-radius:12px;padding:.8rem 1rem;color:#fff}.done{background:#2a7a43}.note{background:#1e3e96}</style>
+<p class="msg note" id="demo">Dette er en demo med opdigtede data. Intet bliver gemt. <a href="index.html" style="color:#fff">Se den med valg</a></p>
+<h1>Din skærm</h1>
+<p class="msg note" role="status">Skriv dit postnummer under »Dit hjem«. Skærmen skal kende dit netselskab for at vise elpriser. Resten kan vente. Tryk på Gem til sidst.</p>
+<div class="frame"><img id="h_pic" alt="" src="billeder/prices_wide.png" width="320" height="192" loading="lazy" alt=""></div>
+<div class="bar"><span><small>Forside</small><b id="h_front">Kun elpris</b></span><a class="pill" href="#s_front">Skift forside</a></div>
+<div class="bar"><h2>Flere sider</h2><a class="pill" href="#s_order">Skift rækkefølge</a></div>
+<small>Du bladrer med de hvide knapper oven på skærmen. Siderne kommer i denne rækkefølge:</small>
+<div class="grid" id="shown">
+<a class="card" id="c_page_costs" href="#s_page_costs"><img src="billeder/page_costs.png" width="320" height="192" loading="lazy" alt=""><b>1. Hvad koster det?</b><small id="t_page_costs"></small></a>
+<a class="card" id="c_page_month" href="#s_page_month"><img src="billeder/page_month.png" width="320" height="192" loading="lazy" alt=""><b>2. Seneste 30 dage</b><small id="t_page_month"></small></a>
+</div>
+<div id="offs"><h2>Vises ikke</h2>
+<div class="grid" id="off">
+<a class="card" id="c_page_weather" href="#s_page_weather"><img src="billeder/page_weather.png" width="320" height="192" loading="lazy" alt=""><b>Vejret i 14 dage</b><small id="t_page_weather"></small></a>
+<a class="card" id="c_page_calendar" href="#s_page_calendar"><img src="billeder/page_calendar.png" width="320" height="192" loading="lazy" alt=""><b>Kun kalender</b><small id="t_page_calendar"></small></a>
+</div></div>
+<h2>Dit hjem</h2>
+<div class="list">
+<a class="row" href="#s_place"><span>📍</span><span><b>Postnummer og netselskab</b><small id="h_place">Skriv dit postnummer her først</small></span></a>
+<a class="row" href="#s_ics"><span>📅</span><span><b>Kalenderlink</b><small id="h_ics">Ikke sat op. Det kan vente.</small></span></a>
+</div>
+<h2>Hjælp</h2>
+<div class="list">
+<a class="row" href="#s_trouble"><span>🔧</span><span><b>Fejlfinding</b><small>Hvis noget ikke virker</small></span></a>
+<a class="row" href="#s_reset"><span>♻️</span><span><b>Nulstil skærmen</b><small>Hvis en anden skal have den</small></span></a>
+</div>
+<small>Du kan altid komme tilbage hertil: Hold den grønne knap oven på skærmen nede i 3 sekunder, og scan QR-koden.</small>
+<form method="post"><input type="hidden" name="form" value="1">
+<section class="sheet" id="s_place" role="dialog" aria-label="Hvor er skærmen?"><div class="top"><h2>Hvor er skærmen?</h2><a class="pill" href="#_">Færdig</a></div>
+<small id="first">Skriv dit postnummer, og tryk på Færdig og så på Gem. Resten kan vente.</small><label class="above" for="post">Postnummer</label><input type="text" id="post" inputmode="numeric" maxlength="4" autocomplete="postal-code">
+<small id="found" role="status">Så finder siden selv din by og dit netselskab.</small>
+<small>Telefonen slår postnummeret op hos <a href="https://stromligning.dk" target="_blank">Strømligning</a> og <a href="https://open-meteo.com" target="_blank">Open-Meteo</a>.</small>
+<label class="above" for="grid">Netselskab</label><select id="grid" name="grid">
+<option value="" selected>Vælg netselskab</option>
+<optgroup label="Jylland og Fyn">
+<option value="aal_el-net_c">Aal El-Net</option>
+<option value="dinel_c">Dinel</option>
+<option value="elinor">Elinord</option>
+<option value="elnet_midt_c">Elnet Midt</option>
+<option value="flow_elnet">FLOW Elnet</option>
+<option value="forsyning_elnet">Forsyning Elnet</option>
+<option value="gev_elnet_c">Grindsted</option>
+<option value="hammel_elforsyning_net_as">Hammel Elforsyning</option>
+<option value="hjerting_transformatorforening">Hjerting Transformatorforening</option>
+<option value="hurup_elvrk_net_c">Hurup Elværk</option>
+<option value="ikast_el_net_as_c">Ikast</option>
+<option value="kimbrer_c">Kimbrer</option>
+<option value="konstant_c">Konstant (nr. 151)</option>
+<option value="konstant_c_245">Konstant (nr. 245)</option>
+<option value="l-net">L-Net</option>
+<option value="laesoe_elnet_c">Læsø</option>
+<option value="midtfyns_c">Midtfyns Elforsyning</option>
+<option value="el-net_kongerslev">N1 (Kongerslev, nr. 016)</option>
+<option value="n1_c">N1 (nr. 131)</option>
+<option value="n1_344">N1 (nr. 344)</option>
+<option value="netselskabet_elvaerk_331_c">Netselskabet Elværk</option>
+<option value="noe_net">NOE</option>
+<option value="nord_energi_net">Nord Energi</option>
+<option value="rah_c">RAH</option>
+<option value="ravdex">Ravdex</option>
+<option value="sunds_net">Sunds</option>
+<option value="tarm_elværk_net_as">Tarm Elværk</option>
+<option value="trefor_el-net_c">TREFOR</option>
+<option value="veksel">Veksel</option>
+<option value="videbaek_elnet_c">Videbæk</option>
+<option value="vores_elnet">Vores Elnet</option>
+</optgroup>
+<optgroup label="Sjælland, Lolland-Falster og Bornholm">
+<option value="cerius_c">Cerius</option>
+<option value="elektrus_c">Elektrus</option>
+<option value="nke-elnet">NKE-Elnet</option>
+<option value="radius_c">Radius</option>
+<option value="trefor_el-net_oest_c">TREFOR Øst (Bornholm)</option>
+<option value="zeanet">Zeanet</option>
+</optgroup>
+</select><small>Det firma, der ejer elledningerne. Navnet står på elregningen, og det er ikke det firma, du køber strøm af.</small>
+<details><summary>Ret stedet selv</summary>
+<label class="above" for="place">Sted</label><input type="text" id="place" name="place" autocomplete="off" autocapitalize="none" spellcheck="false" value=""><small>Bruges til vejret. Udfyldes af postnummeret, men du kan også indsætte koordinater fra et kort: 56.1567, 10.2107</small>
+</details></section>
+<section class="sheet" id="s_ics" role="dialog" aria-label="Kalenderlink"><div class="top"><h2>Kalenderlink</h2><a class="pill" href="#_">Færdig</a></div>
+<small>Vil du se familiens aftaler på skærmen? Sæt et link til kalenderen ind her. <b>Linket er hemmeligt:</b> Alle, der har det, kan læse hele kalenderen. Send det ikke til andre. Skærmen viser det aldrig igen. Mister du skærmen, eller giver du den væk, så lav et nyt kalenderlink.</small><label class="above" for="ics">Kalenderlink</label><input type="text" id="ics" name="ics" autocomplete="off" autocapitalize="none" spellcheck="false" data-secret="1" data-pattern="^(?!.*\.html$)(?!(https|webcal)://calendar\.google\.com/(?!.*/ical/.*\.ics$))(https|webcal)://[a-z0-9][!#-~]*\.[!#-~]*$" data-sure="\.ics($|\?)|/published/"><small class="need" id="wrong_ics" role="status" hidden>Det link kan ikke bruges. Fra Google skal det være »Hemmelig adresse i iCal-format«, som slutter på .ics. Fra iPhone skal det være linket fra »Del link«. Fra Outlook skal det være ICS-linket, ikke HTML. Se herunder, hvordan du finder det.</small><small class="need" id="right_ics" role="status" hidden>✓ Linket ser rigtigt ud. Skærmen prøver det, når du har gemt.</small><small class="need" id="unsure_ics" role="status" hidden>Er det et kalenderlink? De fleste slutter på .ics. Skærmen prøver det, når du har gemt.</small><details><summary>Sådan finder du det i Google Kalender</summary>
+<p>Det er nemmest på en computer på samme Wi-Fi. Åbn også denne side dér: <b class="here"></b></p>
+<ol><li>Åbn calendar.google.com, og vælg tandhjulet → Indstillinger.</li><li>Klik på kalenderens navn i venstre side.</li>
+<li>Klik på Integrer kalender.</li><li>Kopiér »Hemmelig adresse i iCal-format«, og sæt den ind her.</li></ol>
+<p>Har du kun en telefon? Det går ikke i appen. Åbn calendar.google.com i browseren. Android: tryk på de tre prikker →
+»Computerwebsite«. iPhone: vælg »Vis almindeligt websted« i Safaris sidemenu. I en arbejds- eller skolekalender kan adressen være slået fra.</p></details>
+<details><summary>Sådan finder du det på en iPhone (iCloud)</summary>
+<ol><li>Åbn appen Kalender, og tryk på Kalendere.</li><li>Tryk på ⓘ ud for kalenderen under iCloud.</li>
+<li>Slå Offentlig kalender til.</li><li>Tryk på Del link → Kopiér, og sæt det ind her.</li></ol>
+<p>»Offentlig« betyder, at alle med linket kan læse kalenderen. Står kalenderen under Gmail eller Google, så brug vejledningen til
+Google Kalender.</p></details>
+<details><summary>Sådan finder du det i Outlook</summary>
+<ol><li>Åbn outlook.com på en computer, og vælg Kalender → tandhjulet.</li><li>Vælg Kalender → Delte kalendere.</li>
+<li>Under »Udgiv en kalender«: vælg kalenderen, og at alle detaljer må ses. Tryk på Publicer.</li>
+<li>Kopiér ICS-linket, ikke HTML-linket, og sæt det ind her.</li></ol><p>Arbejdskalendere kan være spærret.</p></details></section>
+<section class="sheet" id="s_front" role="dialog" aria-label="Skift forside"><div class="top"><h2>Skift forside</h2><a class="pill" href="#_">Færdig</a></div>
+<small>Forsiden er det, skærmen viser det meste af tiden.</small>
+<small class="need" id="moved" role="status"></small>
+<input type="hidden" name="instead" id="instead" value="prices_wide">
+<input type="hidden" name="picked" id="picked" value="">
+<label><input type="radio" name="front" value="prices" data-needs="prices calendar" data-label="Elpris og kalender" disabled><span><b>Elpris og kalender</b><small>Prisen nu, de næste timer og ugens aftaler</small><small class="need">Sæt først et kalenderlink ind under »Dit hjem«</small><img src="billeder/prices.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<label><input type="radio" name="front" value="prices_wide" data-needs="prices" data-label="Kun elpris" checked><span><b>Kun elpris</b><small>Prisen nu og de næste timer, vist stort</small><small class="need" hidden></small><img src="billeder/prices_wide.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<label><input type="radio" name="front" value="prices_weather" data-needs="prices weather" data-label="Elpris og vejr" disabled><span><b>Elpris og vejr</b><small>Prisen nu, de næste timer og ugens vejr</small><small class="need">Skriv først dit postnummer under »Dit hjem«</small><img src="billeder/prices_weather.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<label><input type="radio" name="front" value="calendar" data-needs="calendar" data-label="Kalender" disabled><span><b>Kalender</b><small>Dagens og ugens aftaler, med elprisen i hjørnet</small><small class="need">Sæt først et kalenderlink ind under »Dit hjem«</small><img src="billeder/calendar.png" width="320" height="192" loading="lazy" alt=""></span></label>
+<label><input type="checkbox" name="prices" data-label="Elpriser" data-mod="prices" checked><span><b>Elpriser</b><small>Slå dem fra, hvis skærmen kun skal vise jeres kalender</small><small class="need" hidden></small></span></label>
+<i hidden data-mod="weather" data-text="place" data-hint="Skriv først dit postnummer under »Dit hjem«"></i>
+<i hidden data-mod="calendar" data-text="ics" data-hint="Sæt først et kalenderlink ind under »Dit hjem«"></i>
+</section>
+<section class="sheet" id="s_order" role="dialog" aria-label="Skift rækkefølge"><div class="top"><h2>Skift rækkefølge</h2><a class="pill" href="#_">Færdig</a></div>
+<small>Flyt siderne op og ned med pilene. Fjern fluebenet ved dem, du ikke vil se.</small>
+<div class="list">
+<div class="kwh" data-in="order" data-id="page_costs"><label><input type="checkbox" name="page_costs" data-label="Hvad koster det?" data-module="prices" checked><span><b>Hvad koster det?</b><small class="need" hidden></small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Hvad koster det?« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Hvad koster det?« ned">↓</button></div>
+<div class="kwh" data-in="order" data-id="page_month"><label><input type="checkbox" name="page_month" data-label="Seneste 30 dage" data-module="prices" checked><span><b>Seneste 30 dage</b><small class="need" hidden></small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Seneste 30 dage« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Seneste 30 dage« ned">↓</button></div>
+<div class="kwh" data-in="order" data-id="page_weather"><label><input type="checkbox" name="page_weather" data-label="Vejret i 14 dage" data-module="weather" disabled checked><span><b>Vejret i 14 dage</b><small class="need">Skriv først dit postnummer under »Dit hjem«</small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Vejret i 14 dage« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Vejret i 14 dage« ned">↓</button></div>
+<div class="kwh" data-in="order" data-id="page_calendar"><label><input type="checkbox" name="page_calendar" data-label="Kun kalender" data-module="calendar" disabled checked><span><b>Kun kalender</b><small class="need">Sæt først et kalenderlink ind under »Dit hjem«</small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Kun kalender« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Kun kalender« ned">↓</button></div>
+</div></section>
+<section class="sheet" id="s_page_costs" role="dialog" aria-label="Hvad koster det?"><div class="top"><h2>Hvad koster det?</h2><a class="pill" href="#_">Færdig</a></div>
+<img src="billeder/page_costs.png" width="320" height="192" loading="lazy" alt=""><small>En vask, varmepumpen, elbilen eller andet, du vælger, nu og når det er billigst</small>
+<div class="bar"><span id="w_page_costs"></span><button type="button" class="pill show" data-key="page_costs" id="v_page_costs">Skjul siden</button></div>
+<div id="of_things"><input type="hidden" name="things" id="things" value="">
+<h2>Hvad vil du se prisen på?</h2>
+<small class="need" id="lines" role="status"></small>
+<div class="tiles">
+<label><input type="checkbox" data-in="things" value="coffee" checked><span><i>☕</i>Kaffe</span></label>
+<label><input type="checkbox" data-in="things" value="gaming" checked><span><i>🎮</i>Gaming</span></label>
+<label><input type="checkbox" data-in="things" value="oven" checked><span><i>🍕</i>Ovn</span></label>
+<label><input type="checkbox" data-in="things" value="wash"><span><i>🧺</i>Vask</span></label>
+<label><input type="checkbox" data-in="things" value="dryer"><span><i>👕</i>Tørretumbler</span></label>
+<label><input type="checkbox" data-in="things" value="dishes"><span><i>🍽️</i>Opvask</span></label>
+<label><input type="checkbox" data-in="things" value="heat" checked><span><i>🔥</i>Varmepumpe</span></label>
+<label><input type="checkbox" data-in="things" value="bath" checked><span><i>🚿</i>Bad</span></label>
+<label><input type="checkbox" id="t_car" checked><span><i>🚗</i>Elbil</span></label>
+<label><input type="checkbox" id="t_car2"><span><i>🚙</i>Elbil nr. 2</span></label>
+<label><input type="checkbox" id="t_own"><span><i>➕</i>Noget andet</span></label>
+</div>
+<h2>Dit forbrug</h2>
+<small>De grå tal er typiske. Kender du dit eget tal, så skriv det.</small>
+<div class="kwh" data-for="coffee"><span>☕ En kop kaffe</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="coffee" value="" placeholder="0,1" aria-label="kWh: En kop kaffe"><i>kWh</i></div>
+<div class="kwh" data-for="gaming"><span>🎮 En times gaming</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="gaming" value="" placeholder="0,4" aria-label="kWh: En times gaming"><i>kWh</i></div>
+<div class="kwh" data-for="oven"><span>🍕 Ovnen i en time</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="oven" value="" placeholder="1,5" aria-label="kWh: Ovnen i en time"><i>kWh</i></div>
+<div class="kwh" data-for="wash"><span>🧺 En vask</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="wash" value="" placeholder="0,9" aria-label="kWh: En vask"><i>kWh</i></div>
+<div class="kwh" data-for="dryer"><span>👕 En tørretumbling</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="dryer" value="" placeholder="1,4" aria-label="kWh: En tørretumbling"><i>kWh</i></div>
+<div class="kwh" data-for="dishes"><span>🍽️ En opvask</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="dishes" value="" placeholder="1" aria-label="kWh: En opvask"><i>kWh</i></div>
+<div class="kwh" data-for="bath"><span>🚿 Et 10-min. bad</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="bath" value="" placeholder="3" aria-label="kWh: Et 10-min. bad"><i>kWh</i></div>
+</div>
+<div id="of_kwh"><input type="hidden" name="kwh" id="kwh" value="">
+</div>
+<div id="of_own"><label class="above" for="own">Hvad er det, du vil se prisen på?</label><input type="text" id="own" name="own" autocomplete="off" value=""><small>Fx Vildmarksbad</small>
+<span class="above">Hvor meget strøm bruger det hver gang?</span><div class="kwh"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="own" value="" placeholder="" aria-label="kWh: Hvor meget strøm bruger det hver gang?"><i>kWh</i></div>
+<small class="need" id="own_need" hidden>Skriv både navn og forbrug, ellers kommer det ikke med.</small>
+</div>
+<div id="of_pump"><label class="above" for="pump">🔥 Hvilken slags varmepumpe har du?</label><select id="pump" name="pump">
+<option value="" selected>Ved ikke</option>
+<option value="air-air">Luft til luft</option>
+<option value="air-water">Luft til vand</option>
+<option value="ground">Jordvarme</option>
+</select>
+<span class="above">Forbrug på en vinterdag</span><div class="kwh"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="pump" value="" placeholder="" aria-label="kWh: Forbrug på en vinterdag"><i>kWh</i></div><small>Du kan springe det over. Mange varmepumper viser tallet i deres app.</small>
+</div>
+<div id="of_car"><label class="above" for="car">🚗 Hvilken elbil har du?</label><select id="car" name="car">
+<option value="" selected>En gennemsnitlig elbil</option>
+<option value="none">Vi har ikke elbil</option>
+<optgroup label="Audi">
+<option value="audi-etron">Audi e-tron</option>
+<option value="audi-q4">Q4 e-tron</option>
+</optgroup>
+<optgroup label="BMW">
+<option value="bmw-i3">BMW i3 (til 2022)</option>
+<option value="bmw-i3-2026">BMW i3 (fra 2026)</option>
+<option value="bmw-i4">BMW i4</option>
+<option value="bmw-ix1">BMW iX1</option>
+<option value="bmw-ix3">BMW iX3 (til 2025)</option>
+<option value="bmw-ix3-2026">BMW iX3 (fra 2026)</option>
+</optgroup>
+<optgroup label="Cupra">
+<option value="cupra-born">Born</option>
+<option value="cupra-tavascan">Tavascan</option>
+</optgroup>
+<optgroup label="Dacia">
+<option value="dacia-spring">Dacia Spring</option>
+</optgroup>
+<optgroup label="Ford">
+<option value="ford-mach-e">Mustang Mach-E</option>
+</optgroup>
+<optgroup label="Hyundai">
+<option value="hyundai-inster">Inster</option>
+<option value="hyundai-ioniq5">Ioniq 5</option>
+<option value="hyundai-kona">Kona</option>
+</optgroup>
+<optgroup label="Kia">
+<option value="kia-ev3">EV3</option>
+<option value="kia-ev6">EV6</option>
+<option value="kia-niro">Niro EV</option>
+</optgroup>
+<optgroup label="Mercedes">
+<option value="mercedes-eqa">Mercedes EQA</option>
+<option value="mercedes-eqb">Mercedes EQB</option>
+</optgroup>
+<optgroup label="MG">
+<option value="mg-4">MG4</option>
+</optgroup>
+<optgroup label="Mini">
+<option value="mini-cooper">Mini Cooper</option>
+</optgroup>
+<optgroup label="Nissan">
+<option value="nissan-leaf">Leaf</option>
+</optgroup>
+<optgroup label="Peugeot">
+<option value="peugeot-e2008">e-2008</option>
+<option value="peugeot-e208">e-208</option>
+</optgroup>
+<optgroup label="Polestar">
+<option value="polestar-2">Polestar 2</option>
+</optgroup>
+<optgroup label="Renault">
+<option value="renault-5">Renault 5</option>
+<option value="renault-zoe">Zoe</option>
+</optgroup>
+<optgroup label="Skoda">
+<option value="skoda-citigo">Citigo e</option>
+<option value="skoda-elroq">Elroq</option>
+<option value="skoda-enyaq">Enyaq</option>
+<option value="skoda-epiq">Epiq</option>
+</optgroup>
+<optgroup label="Tesla">
+<option value="tesla-model-3">Model 3</option>
+<option value="tesla-model-y">Model Y</option>
+<option value="tesla-model-s">Model S (til 2020)</option>
+<option value="tesla-model-s-2021">Model S (fra 2021)</option>
+<option value="tesla-model-x">Model X (til 2020)</option>
+<option value="tesla-model-x-2021">Model X (fra 2021)</option>
+</optgroup>
+<optgroup label="Toyota">
+<option value="toyota-bz4x">Toyota bZ4X</option>
+<option value="toyota-chr">Toyota C-HR+</option>
+<option value="toyota-urban">Urban Cruiser</option>
+</optgroup>
+<optgroup label="Volvo">
+<option value="volvo-ex30">EX30</option>
+<option value="volvo-ex40">EX40</option>
+<option value="volvo-xc40">XC40</option>
+</optgroup>
+<optgroup label="VW">
+<option value="vw-buzz">ID. Buzz</option>
+<option value="vw-egolf">e-Golf</option>
+<option value="vw-eup">e-up!</option>
+<option value="vw-id3">ID.3</option>
+<option value="vw-id4">ID.4</option>
+<option value="vw-id5">ID.5</option>
+<option value="vw-id7">ID.7</option>
+</optgroup>
+<optgroup label="XPeng">
+<option value="xpeng-g6">XPeng G6</option>
+</optgroup>
+</select><small>Forbruget er et gennemsnit over hele året, også det, der går tabt, når bilen lader op.</small>
+<span class="above">Forbrug pr. 100 km</span><div class="kwh"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="car" value="" placeholder="" aria-label="kWh: Forbrug pr. 100 km"><i>kWh</i></div><small>Du kan springe det over. Så bruger skærmen et gennemsnit for bilen.</small>
+<span class="above">Batteriets størrelse</span><div class="kwh"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="bat" value="" placeholder="" aria-label="kWh: Batteriets størrelse"><i>kWh</i></div><small>Skriv den, hvis du også vil se prisen for en fuld opladning.</small>
+</div>
+<div id="of_car2"><label class="above" for="car2">🚙 Elbil nr. 2</label><select id="car2" name="car2" data-like="car">
+<option value="" selected>Ingen</option>
+<option value="average">En gennemsnitlig elbil</option>
+</select>
+<span class="above">Forbrug pr. 100 km</span><div class="kwh"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="car2" value="" placeholder="" aria-label="kWh: Forbrug pr. 100 km"><i>kWh</i></div>
+<span class="above">Batteriets størrelse</span><div class="kwh"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-in="kwh" data-key="bat2" value="" placeholder="" aria-label="kWh: Batteriets størrelse"><i>kWh</i></div>
+</div>
+</section>
+<section class="sheet" id="s_page_month" role="dialog" aria-label="Seneste 30 dage"><div class="top"><h2>Seneste 30 dage</h2><a class="pill" href="#_">Færdig</a></div>
+<img src="billeder/page_month.png" width="320" height="192" loading="lazy" alt=""><small>Gennemsnittet dag for dag, og den billigste og dyreste time</small>
+<div class="bar"><span id="w_page_month"></span><button type="button" class="pill show" data-key="page_month" id="v_page_month">Skjul siden</button></div>
+</section>
+<section class="sheet" id="s_page_weather" role="dialog" aria-label="Vejret i 14 dage"><div class="top"><h2>Vejret i 14 dage</h2><a class="pill" href="#_">Færdig</a></div>
+<img src="billeder/page_weather.png" width="320" height="192" loading="lazy" alt=""><small>Temperatur, regn og vind dag for dag</small>
+<div class="bar"><span id="w_page_weather">Skriv først dit postnummer under »Dit hjem«</span><button type="button" class="pill show" data-key="page_weather" id="v_page_weather">Skjul siden</button></div>
+</section>
+<section class="sheet" id="s_page_calendar" role="dialog" aria-label="Kun kalender"><div class="top"><h2>Kun kalender</h2><a class="pill" href="#_">Færdig</a></div>
+<img src="billeder/page_calendar.png" width="320" height="192" loading="lazy" alt=""><small>Dagens og ugens aftaler på hele skærmen</small>
+<div class="bar"><span id="w_page_calendar">Sæt først et kalenderlink ind under »Dit hjem«</span><button type="button" class="pill show" data-key="page_calendar" id="v_page_calendar">Skjul siden</button></div>
+</section>
+<input type="hidden" name="grey" id="grey" value="page_weather page_calendar">
+<input type="hidden" name="was_on" id="was_on" value="prices page_costs page_month page_weather page_calendar">
+<input type="hidden" name="was_order" id="was_order" value="">
+<input type="hidden" name="order" id="order" value="">
+<input type="hidden" name="was_grid" id="was_grid" value="">
+<input type="hidden" name="was_place" id="was_place" value="">
+<input type="hidden" name="was_things" id="was_things" value="">
+<input type="hidden" name="was_kwh" id="was_kwh" value="">
+<input type="hidden" name="was_own" id="was_own" value="">
+<input type="hidden" name="was_pump" id="was_pump" value="">
+<input type="hidden" name="was_car" id="was_car" value="">
+<input type="hidden" name="was_car2" id="was_car2" value="">
+<div class="save"><p class="msg bad" role="alert" id="sent" hidden>Skærmen svarede ikke, så dine valg er måske ikke gemt. Vent et minut, og tryk på Gem
+igen. Hjælper det ikke, så hold den grønne knap nede i 3 sekunder, og scan QR-koden igen. Kopiér først dit kalenderlink, hvis du har sat et ind.</p>
+<small id="changes" role="status"></small><button id="save">Gem</button></div></form>
+<section class="sheet" id="s_trouble" role="dialog" aria-label="Fejlfinding"><div class="top"><h2>Fejlfinding</h2><a class="pill" href="#_">Færdig</a></div>
+<p>Firmware 1.0.13</p></section>
+<section class="sheet" id="s_reset" role="dialog" aria-label="Nulstil skærmen"><div class="top"><h2>Nulstil skærmen</h2><a class="pill" href="#_">Færdig</a></div>
+<form method="post"><input type="hidden" name="reset" value="1">
+<p>Sletter alt: Wi-Fi, sted, kalenderlink og dine valg. Skærmen skal sættes op helt forfra. Det kan ikke fortrydes.
+Bagefter er skærmen hvid, og så kan du slukke den.</p>
+<label><input type="checkbox" name="sure" required><span>Ja, slet det hele</span></label><button class="bad">Nulstil skærmen</button></form></section>
+<script>document.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();const d=document.getElementById('demo');
+d.className='msg done';d.textContent='Gemt (kun demo). På den rigtige skærm vises dine valg om et par minutter.';document.getElementById('changes').textContent='';
+location.hash='_';scrollTo(0,0)},true)</script>
+<script>{
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],box=n=>document.querySelector('[name="'+n+'"]'),mod=n=>document.querySelector('[data-mod='+n+']'),
+form=document.forms[0],fronts=all('[name=front]'),post=$('post'),found=$('found');
+let before='',picked=false,want=(fronts.find(f=>'chosen'in f.dataset)||fronts[0]||{}).value;const start=(fronts.find(f=>f.checked)||{}).value;
+all('[data-like]').forEach(s=>{const v=s.value;s.querySelectorAll('[data-copy]').forEach(o=>o.remove());
+s.append(...[...$(s.dataset.like).querySelectorAll('optgroup')].map(g=>g.cloneNode(true)));s.value=v});
+const fits=i=>!i.dataset.pattern||RegExp(i.dataset.pattern,'i').test(i.value.trim()),
+has=t=>{const i=$(t),r=box('remove_'+t),v=i.value.trim();if(!('secret'in i.dataset))return!!v;
+return v?fits(i):!!i.dataset.saved&&!r.checked},
+lacks=k=>{const b=mod(k),d=b.dataset;return d.text&&!has(d.text)?d.hint:b.checked===false?'Slå »'+d.label+'« til under »Skift forside«':''},
+pack=n=>all('[data-in='+n+']').map(i=>i.dataset.id?i.dataset.id:i.type=='checkbox'?i.checked?i.value:'':i.value.trim()&&i.dataset.key+'='+i.value.replace(/\s/g,'')).filter(v=>v).join(' '),
+packs=[...new Set(all('[data-in]').map(i=>i.dataset.in))].map(n=>[n,$(n).value,pack(n)]),
+rows=()=>{const e=$('lines');if(!e)return;const own=k=>box2(k).value.trim(),c=$('car').value,d=c!='none'&&$('car2').value!=(c||'average')&&$('car2').value,
+name=$('own').value.trim(),n=all('[data-in=things]:checked').length+!!(name&&own('own'))+(c!='none')*(1+!!own('bat'))+(d?1+!!own('bat2'):0);
+all('[data-for]').forEach(x=>x.hidden=!document.querySelector('[data-in=things][value='+x.dataset.for+']').checked);
+$('of_pump').hidden=!document.querySelector('[value=heat]').checked;$('of_car').hidden=c=='none';$('t_car2').disabled=c=='none';
+$('of_car2').hidden=c=='none'||!$('car2').value;$('of_own').hidden=!$('t_own').checked;$('own_need').hidden=!name==!own('own');
+e.textContent=n>7?'Du har valgt '+n+', men der er kun plads til 7. De sidste kommer ikke med.':n?'Du har valgt '+n+'. Der er plads til 7.':'Du har ikke valgt noget, så siden bliver tom.';
+text('t_page_costs',n>7?'7 ting':n==1?'1 ting':n+' ting')},
+box2=k=>document.querySelector('[data-key='+k+']'),
+home=()=>{const f=fronts.find(f=>f.checked),pic=f&&f.parentNode.querySelector('img');text('h_front',f?f.dataset.label:'Ingen');if(pic&&$('h_pic'))$('h_pic').src=pic.src;let n=0;
+all('[data-in=order]').forEach(r=>{const k=r.dataset.id,b=box(k),c=$('c_'+k),on=b.checked&&!b.disabled;$(on?'shown':'off').append(c);
+c.querySelector('b').textContent=(on?++n+'. ':'')+b.dataset.label;const v=$('v_'+k);v.textContent=b.checked?'Skjul siden':'Vis siden';v.disabled=b.disabled;
+$('w_'+k).textContent=b.disabled?b.parentNode.querySelector('.need').textContent:b.checked?'Siden vises på skærmen.':'Siden vises ikke på skærmen.'});
+$('offs').hidden=!$('off').children.length;all('[data-secret]').forEach(i=>text('h_'+i.id,has(i.id)?'Er sat op':'Ikke sat op. Det kan vente.'));
+text('changes',[...new FormData(form)].join('|')==before?'':'Du har ændringer, der ikke er gemt.')},
+grey=(e,why)=>{e.disabled=!!why;const n=e.parentNode.querySelector('.need');n.textContent=why;n.hidden=!why},
+text=(i,t)=>{const e=$(i);if(e)e.textContent=t},
+update=()=>{all('[data-pattern]').forEach(i=>{const v=i.value.trim(),sure=RegExp(i.dataset.sure||'','i').test(v);
+$('wrong_'+i.id).hidden=!v||fits(i);$('right_'+i.id).hidden=!v||!fits(i)||!sure;$('unsure_'+i.id).hidden=!v||!fits(i)||sure});
+all('[data-text]').forEach(b=>grey(b,has(b.dataset.text)?'':b.dataset.hint));
+all('[data-module]').forEach(b=>grey(b,lacks(b.dataset.module)));
+fronts.forEach(f=>grey(f,f.dataset.needs.split(' ').filter(k=>k).map(lacks).find(x=>x)||''));
+const w=fronts.find(f=>f.value==want),use=w&&!w.disabled?w:fronts.find(f=>!f.disabled);
+fronts.forEach(f=>f.checked=f==use);$('instead').value=use&&!(picked&&w==use)?use.value:'';$('picked').value=picked&&w!=use?w.value:'';
+packs.forEach(([n,was,at])=>{const v=pack(n);$(n).value=v==at?was:v||(n=='things'?'none':'')});rows();
+home();
+$('grey').value=all('[data-label][type=checkbox]:disabled').map(b=>b.name).join(' ');
+$('moved').textContent=!use?'Skærmen har ingen forside at vise. Ud for hver af dem står, hvad den mangler.'
+:w!=use&&(picked||'chosen'in w.dataset)?'Du har valgt »'+w.dataset.label+'«, men den kan ikke vises lige nu. '
++w.parentNode.querySelector('.need').textContent+'. Indtil da viser skærmen »'+use.dataset.label+'«.'
+:!picked&&use.value!=start?'Forsiden er skiftet til »'+use.dataset.label+'«. Du kan vælge en anden.':'';};
+fronts.forEach(f=>f.addEventListener('click',()=>{picked=true;want=f.value;update()}));form.addEventListener('input',update);
+all('.move').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('[data-id]'),o=b.dataset.up?p.previousElementSibling:p.nextElementSibling;
+if(!o||!o.dataset.id)return;b.dataset.up?o.before(p):o.after(p);b.focus();update()}));
+all('[name^=remove_]').forEach(b=>b.addEventListener('change',()=>{const i=$(b.name.slice(7));i.old=i.old||i.placeholder;
+i.disabled=b.checked;if(b.checked)i.value='';i.placeholder=b.checked?'Slettes, når du trykker på Gem':i.old;update()}));
+all('.here').forEach(e=>e.textContent=location.href.split('#')[0]);
+all('.show').forEach(b=>b.addEventListener('click',()=>{box(b.dataset.key).click();update()}));
+const tile=(t,f)=>{const e=$(t);if(e)e.addEventListener('change',()=>{f(e.checked);update()})},keep={};
+tile('t_car',on=>{const c=$('car');if(!on)keep.a=c.value;c.value=on?keep.a||'':'none'});tile('t_car2',on=>{const c=$('car2');if(!on)keep.b=c.value;c.value=on?keep.b||'average':''});
+tile('t_own',on=>{if(!on)$('own').value=box2('own').value=''});
+let looking='',many=false;
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()},
+city=async n=>((await get('https://geocoding-api.open-meteo.com/v1/search?count=1&language=da&countryCode=DK&name='+n)).results||[])[0],
+look=async p=>{found.textContent='Leder …';const[t,g]=await Promise.allSettled([city(p),
+get('https://stromligning.dk/api/suppliers/find?postalCode='+p)]);let town=t.value,near='';
+if(!town&&t.status=='fulfilled'&&(g.status=='rejected'||(g.value||[]).length))for(const n of p<2500?['København']:[10,-10,20,-20,30,-30].map(d=>+p+d))
+if(town=await city(n).catch(()=>0)){near=' (vejret er for '+town.name+')';break}
+if(post.value.trim()!=p)return;const grid=$('grid'),place=$('place'),
+hits=(Array.isArray(g.value)?[...g.value]:[]).sort((a,b)=>b.share-a.share);
+if(!town&&!hits.length){found.textContent=t.status=='fulfilled'&&g.status=='fulfilled'?'Det postnummer findes ikke. Prøv igen.'
+:'Kunne ikke slå op lige nu. Vælg selv dit netselskab på listen.';return}
+if(town&&place)place.value=town.latitude.toFixed(2)+';'+town.longitude.toFixed(2)+';'+town.name;
+const where=town&&!near?town.name:'Postnummer '+p+near;let names=[];
+if(grid&&hits.length){all('#hits').forEach(e=>e.remove());const o=document.createElement('optgroup');o.id='hits';o.label='I '+p;
+hits.forEach(h=>{const known=[...grid.options].find(x=>x.value==h.id);names.push(known?known.text:h.companyName);o.append(new Option(names[names.length-1],h.id))});
+grid.prepend(o);grid.value=hits[0].id}
+many=names.length>1;text('h_place',where+(names.length?' · '+names[0]:''));found.textContent=((town||!place)&&names.length==1?'✓ ':'')+where+(names.length>1?'. De fleste her har '+names[0]+', andre har '+names.slice(1).join(' eller ')+'. Se på din elregning, hvem du har, og vælg det på listen.'
+:names.length?' · '+names[0]+'.':grid?'. Vælg selv dit netselskab på listen.':'.')
++(town||!place?'':' Byen kunne ikke slås op, så vejret følger ikke med. Skriv postnummeret igen om lidt, eller brug »Ret stedet selv«.');update()};
+post.addEventListener('input',()=>{const p=post.value.trim();many=false;looking=/^\d{4}$/.test(p)?p:'';
+if(looking)look(p).catch(()=>{}).then(()=>{if(looking==p)looking=''})});
+post.addEventListener('keydown',e=>{if(e.key=='Enter')e.preventDefault()});
+form.addEventListener('submit',async e=>{e.preventDefault();const b=$('save');b.disabled=true;b.textContent='Gemmer …';$('sent').hidden=true;
+if(looking){for(let i=0;looking&&i<80;i++)await new Promise(r=>setTimeout(r,100));
+if(many){b.disabled=false;b.textContent='Gem';location.hash='s_place';found.scrollIntoView({block:'center'});return}}
+const stop=new AbortController;setTimeout(()=>stop.abort(),2e4);
+try{const r=await fetch(location.href,{method:'POST',signal:stop.signal,body:new URLSearchParams(new FormData(form))});if(!r.ok)throw r.status;
+const t=await r.text();history.replaceState(null,'',location.pathname);document.open();document.write(t);document.close();scrollTo(0,0)}
+catch(x){$('sent').hidden=false;$('sent').scrollIntoView({block:'center'});b.disabled=false;b.textContent='Gem'}});
+let last=Date.now();const until=last+18e5,stay=()=>{const n=Date.now();if(!document.hidden&&n<until&&n-last>2e5){last=n;fetch(location.href).catch(()=>{})}};
+setInterval(stay,2e4);document.addEventListener('visibilitychange',stay);update();before=[...new FormData(form)].join('|');update();
+if($('first')&&!location.hash)location.hash='s_place'
+}</script></html>
