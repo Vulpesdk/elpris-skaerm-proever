@@ -9,13 +9,13 @@ a{color:inherit}small{display:block;opacity:.8;margin:.2rem 0}.need{font-weight:
 .card b{display:block;font-size:.95rem;margin-top:.4rem}.card small{margin:0;font-size:.85rem}#off img{filter:grayscale(1);opacity:.35}
 .list{background:var(--card);border-radius:14px;padding:0 1rem;margin:.7rem 0}.row{display:flex;align-items:center;gap:.7rem;min-height:58px;border-bottom:1px solid var(--line);text-decoration:none}
 .row:last-child{border:0}.row>:nth-child(2){flex:1}a.row:after{content:"›";opacity:.5;font-size:1.4rem}.row small{margin:0}
-.sheet{display:none;position:fixed;inset:0;overflow:auto;background:Canvas;z-index:2;padding:0 1rem 3rem}.sheet:target{display:block}.sheet>*{max-width:30rem;margin-left:auto;margin-right:auto}
+.sheet{display:none;position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;background:#fff;background:Canvas;z-index:2;padding:0 1rem 3rem}.sheet:target{display:block}.sheet>*{max-width:30rem;margin-left:auto;margin-right:auto}
 .top{position:sticky;top:0;background:Canvas;display:flex;align-items:center;min-height:64px;z-index:1}.top h2{flex:1;margin:0;font-size:1.25rem}
 label{display:flex;gap:.7rem;min-height:44px;padding:.4rem 0}label b{font-weight:600}.above{align-items:end;min-height:0;margin-top:.8rem}:disabled+span b{opacity:.6}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none;margin:.1rem 0}
 input[type=text],button,select{font:inherit;width:100%;min-height:48px;border-radius:8px;border:1px solid #888;padding:.4rem .7rem}
 button{background:#1e3e96;color:#fff;border:0;font-weight:600}button.bad,.bad{background:#a32020}button:disabled{opacity:.6}
-.save{position:fixed;left:0;right:0;bottom:0;background:Canvas;border-top:1px solid var(--line);padding:.7rem 1rem}.save>*{max-width:30rem;margin:0 auto}
+.save{position:fixed;left:0;right:0;bottom:0;background:#fff;background:Canvas;border-top:1px solid var(--line);padding:.7rem 1rem}.save>*{max-width:30rem;margin:0 auto}
 .kwh i{font-style:normal}.kwh{display:flex;align-items:center;gap:.6rem;min-height:56px}.kwh>span,.kwh>label{flex:1}.kwh input[type=text]{width:5.5rem;text-align:right}span.above{display:block}
 .move,.show{width:48px;flex:none;padding:0;background:none;color:inherit;border:1px solid #888}.show{width:auto;padding:0 1.1rem}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.8rem 0}.tiles label{padding:0;position:relative}.tiles input{position:absolute;opacity:0}
@@ -136,7 +136,7 @@ Google Kalender.</p></details>
 <div class="list">
 <div class="kwh" data-in="order" data-id="page_costs"><label><input type="checkbox" name="page_costs" data-label="Hvad koster det?" data-module="prices" checked><span><b>Hvad koster det?</b><small class="need" hidden></small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Hvad koster det?« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Hvad koster det?« ned">↓</button></div>
 <div class="kwh" data-in="order" data-id="page_weather"><label><input type="checkbox" name="page_weather" data-label="Vejret i 14 dage" data-module="weather" checked><span><b>Vejret i 14 dage</b><small class="need" hidden></small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Vejret i 14 dage« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Vejret i 14 dage« ned">↓</button></div>
-<div class="kwh" data-in="order" data-id="page_calendar"><label><input type="checkbox" name="page_calendar" data-label="Kun kalender" data-module="calendar" checked><span><b>Kun kalender</b><small class="need" hidden></small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Kun kalender« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Kun kalender« ned">↓</button></div>
+<div class="kwh" data-in="order" data-id="page_calendar" data-same="calendar"><label><input type="checkbox" name="page_calendar" data-label="Kun kalender" data-module="calendar" checked><span><b>Kun kalender</b><small class="need" hidden></small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Kun kalender« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Kun kalender« ned">↓</button></div>
 <div class="kwh" data-in="order" data-id="page_month"><label><input type="checkbox" name="page_month" data-label="Seneste 30 dage" data-module="prices" checked><span><b>Seneste 30 dage</b><small class="need" hidden></small></span></label><button type="button" class="move" data-up="1" aria-label="Flyt »Seneste 30 dage« op">↑</button><button type="button" class="move" data-up="" aria-label="Flyt »Seneste 30 dage« ned">↓</button></div>
 </div></section>
 <section class="sheet" id="s_page_costs" role="dialog" aria-label="Hvad koster det?"><div class="top"><h2>Hvad koster det?</h2><a class="pill" href="#_">Færdig</a></div>
@@ -341,16 +341,17 @@ packs=[...new Set(all('[data-in]').map(i=>i.dataset.in))].map(n=>[n,$(n).value,p
 rows=()=>{const e=$('lines');if(!e)return;const own=k=>box2(k).value.trim(),c=$('car').value,d=c!='none'&&$('car2').value!=(c||'average')&&$('car2').value,
 name=$('own').value.trim(),n=all('[data-in=things]:checked').length+!!(name&&own('own'))+(c!='none')*(1+!!own('bat'))+(d?1+!!own('bat2'):0);
 all('[data-for]').forEach(x=>x.hidden=!document.querySelector('[data-in=things][value='+x.dataset.for+']').checked);
+$('t_car').checked=c!='none';$('t_car2').checked=c!='none'&&!!$('car2').value;
 $('of_pump').hidden=!document.querySelector('[value=heat]').checked;$('of_car').hidden=c=='none';$('t_car2').disabled=c=='none';
 $('of_car2').hidden=c=='none'||!$('car2').value;$('of_own').hidden=!$('t_own').checked;$('own_need').hidden=!name==!own('own');
 e.textContent=n>7?'Du har valgt '+n+', men der er kun plads til 7. De sidste kommer ikke med.':n?'Du har valgt '+n+'. Der er plads til 7.':'Du har ikke valgt noget, så siden bliver tom.';
 text('t_page_costs',n>7?'7 ting':n==1?'1 ting':n+' ting')},
 box2=k=>document.querySelector('[data-key='+k+']'),
 home=()=>{const f=fronts.find(f=>f.checked),pic=f&&f.parentNode.querySelector('img');text('h_front',f?f.dataset.label:'Ingen');if(pic&&$('h_pic'))$('h_pic').src=pic.src;let n=0;
-all('[data-in=order]').forEach(r=>{const k=r.dataset.id,b=box(k),c=$('c_'+k),on=b.checked&&!b.disabled;$(on?'shown':'off').append(c);
+all('[data-in=order]').forEach(r=>{const k=r.dataset.id,b=box(k),c=$('c_'+k),same=f&&r.dataset.same==f.value,on=b.checked&&!b.disabled&&!same;$(on?'shown':'off').append(c);
 c.querySelector('b').textContent=(on?++n+'. ':'')+b.dataset.label;const v=$('v_'+k);v.textContent=b.checked?'Skjul siden':'Vis siden';v.disabled=b.disabled;
-$('w_'+k).textContent=b.disabled?b.parentNode.querySelector('.need').textContent:b.checked?'Siden vises på skærmen.':'Siden vises ikke på skærmen.'});
-$('offs').hidden=!$('off').children.length;all('[data-secret]').forEach(i=>text('h_'+i.id,has(i.id)?'Er sat op':'Ikke sat op. Det kan vente.'));
+$('w_'+k).textContent=b.disabled?b.parentNode.querySelector('.need').textContent:same?'Det er allerede din forside.':b.checked?'Siden vises på skærmen.':'Siden vises ikke på skærmen.'});
+$('offs').hidden=!$('off').children.length;all('[data-secret]').forEach(i=>text('h_'+i.id,i.value.trim()&&!fits(i)?'Linket kan ikke bruges. Tryk her, og se hvorfor.':has(i.id)?'Er sat op':'Ikke sat op. Det kan vente.'));
 text('changes',[...new FormData(form)].join('|')==before?'':'Du har ændringer, der ikke er gemt.')},
 grey=(e,why)=>{e.disabled=!!why;const n=e.parentNode.querySelector('.need');n.textContent=why;n.hidden=!why},
 text=(i,t)=>{const e=$(i);if(e)e.textContent=t},
@@ -375,8 +376,8 @@ all('[name^=remove_]').forEach(b=>b.addEventListener('change',()=>{const i=$(b.n
 i.disabled=b.checked;if(b.checked)i.value='';i.placeholder=b.checked?'Slettes, når du trykker på Gem':i.old;update()}));
 all('.here').forEach(e=>e.textContent=location.href.split('#')[0]);
 all('.show').forEach(b=>b.addEventListener('click',()=>{box(b.dataset.key).click();update()}));
-const tile=(t,f)=>{const e=$(t);if(e)e.addEventListener('change',()=>{f(e.checked);update()})},keep={};
-tile('t_car',on=>{const c=$('car');if(!on)keep.a=c.value;c.value=on?keep.a||'':'none'});tile('t_car2',on=>{const c=$('car2');if(!on)keep.b=c.value;c.value=on?keep.b||'average':''});
+const tile=(t,f)=>{const e=$(t);if(e)e.addEventListener('input',()=>f(e.checked))},keep={};
+tile('t_car',on=>{const c=$('car');if(!on&&c.value!='none')keep.a=c.value;c.value=on?keep.a||'':'none'});tile('t_car2',on=>{const c=$('car2');if(!on)keep.b=c.value;c.value=on?keep.b||'average':''});
 tile('t_own',on=>{if(!on)$('own').value=box2('own').value=''});
 let looking='',many=false;
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()},
@@ -387,27 +388,35 @@ if(!town&&t.status=='fulfilled'&&(g.status=='rejected'||(g.value||[]).length))fo
 if(town=await city(n).catch(()=>0)){near=' (vejret er for '+town.name+')';break}
 if(post.value.trim()!=p)return;const grid=$('grid'),place=$('place'),
 hits=(Array.isArray(g.value)?[...g.value]:[]).sort((a,b)=>b.share-a.share);
-if(!town&&!hits.length){found.textContent=t.status=='fulfilled'&&g.status=='fulfilled'?'Det postnummer findes ikke. Prøv igen.'
-:'Kunne ikke slå op lige nu. Vælg selv dit netselskab på listen.';return}
+if(!town&&!hits.length){text('h_place',found.textContent=t.status=='fulfilled'&&g.status=='fulfilled'?'Det postnummer findes ikke. Prøv igen.'
+:'Kunne ikke slå op lige nu. Vælg selv dit netselskab på listen.');return}
 if(town&&place)place.value=town.latitude.toFixed(2)+';'+town.longitude.toFixed(2)+';'+town.name;
 const where=town&&!near?town.name:'Postnummer '+p+near;let names=[];
 if(grid&&hits.length){all('#hits').forEach(e=>e.remove());const o=document.createElement('optgroup');o.id='hits';o.label='I '+p;
 hits.forEach(h=>{const known=[...grid.options].find(x=>x.value==h.id);names.push(known?known.text:h.companyName);o.append(new Option(names[names.length-1],h.id))});
 grid.prepend(o);grid.value=hits[0].id}
-many=names.length>1;text('h_place',where+(names.length?' · '+names[0]:''));found.textContent=((town||!place)&&names.length==1?'✓ ':'')+where+(names.length>1?'. De fleste her har '+names[0]+', andre har '+names.slice(1).join(' eller ')+'. Se på din elregning, hvem du har, og vælg det på listen.'
+many=names.length>1;found.textContent=((town||!place)&&names.length==1?'✓ ':'')+where+(names.length>1?'. De fleste her har '+names[0]+', andre har '+names.slice(1).join(' eller ')+'. Se på din elregning, hvem du har, og vælg det på listen.'
 :names.length?' · '+names[0]+'.':grid?'. Vælg selv dit netselskab på listen.':'.')
-+(town||!place?'':' Byen kunne ikke slås op, så vejret følger ikke med. Skriv postnummeret igen om lidt, eller brug »Ret stedet selv«.');update()};
++(town||!place?'':' Byen kunne ikke slås op, så vejret følger ikke med. Skriv postnummeret igen om lidt, eller brug »Ret stedet selv«.');
+text('h_place',many?'Vælg dit netselskab: Der er flere i '+p:found.textContent);update()};
 post.addEventListener('input',()=>{const p=post.value.trim();many=false;looking=/^\d{4}$/.test(p)?p:'';
 if(looking)look(p).catch(()=>{}).then(()=>{if(looking==p)looking=''})});
-post.addEventListener('keydown',e=>{if(e.key=='Enter')e.preventDefault()});
+if($('grid'))$('grid').addEventListener('change',()=>{many=false;const o=$('grid').selectedOptions[0];text('h_place',(post.value.trim()?post.value.trim()+' · ':'')+(o?o.text:''))});
+form.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.type=='text'){e.preventDefault();e.target.blur()}});
 form.addEventListener('submit',async e=>{e.preventDefault();const b=$('save');b.disabled=true;b.textContent='Gemmer …';$('sent').hidden=true;
-if(looking){for(let i=0;looking&&i<80;i++)await new Promise(r=>setTimeout(r,100));
-if(many){b.disabled=false;b.textContent='Gem';location.hash='s_place';found.scrollIntoView({block:'center'});return}}
+for(let i=0;looking&&i<80;i++)await new Promise(r=>setTimeout(r,100));
+if(many){many=false;b.disabled=false;b.textContent='Gem';location.hash='s_place';$('grid').focus();return}
 const stop=new AbortController;setTimeout(()=>stop.abort(),2e4);
 try{const r=await fetch(location.href,{method:'POST',signal:stop.signal,body:new URLSearchParams(new FormData(form))});if(!r.ok)throw r.status;
 const t=await r.text();history.replaceState(null,'',location.pathname);document.open();document.write(t);document.close();scrollTo(0,0)}
-catch(x){$('sent').hidden=false;$('sent').scrollIntoView({block:'center'});b.disabled=false;b.textContent='Gem'}});
+catch(x){location.hash='_';$('sent').hidden=false;b.disabled=false;b.textContent='Gem'}});
 let last=Date.now();const until=last+18e5,stay=()=>{const n=Date.now();if(!document.hidden&&n<until&&n-last>2e5){last=n;fetch(location.href).catch(()=>{})}};
 setInterval(stay,2e4);document.addEventListener('visibilitychange',stay);update();before=[...new FormData(form)].join('|');update();
-if($('first')&&!location.hash)location.hash='s_place'
+let opened=0,from=null;const main=[...document.body.children].filter(e=>e!=form&&e.tagName!='SCRIPT'&&!e.classList.contains('sheet')),
+look2=()=>{const w=document.querySelector('.sheet:target');main.forEach(e=>w?e.setAttribute('aria-hidden','true'):e.removeAttribute('aria-hidden'));
+if(w)w.querySelector('.pill').focus({preventScroll:true});else if(from)from.focus({preventScroll:true})};
+all('a[href^="#s_"]').forEach(a=>a.addEventListener('click',()=>{opened=1;from=a}));
+all('.top .pill').forEach(a=>a.addEventListener('click',e=>{if(opened){e.preventDefault();opened=0;history.back()}}));
+addEventListener('hashchange',look2);
+if($('first')&&!location.hash)setTimeout(()=>{opened=1;location.hash='s_place'},300)
 }</script></html>
