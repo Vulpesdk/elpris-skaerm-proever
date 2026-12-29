@@ -401,11 +401,13 @@ many=names.length>1;found.textContent=((town||!place)&&names.length==1?'✓ ':''
 text('h_place',many?'Vælg dit netselskab: Der er flere i '+p:found.textContent);update()};
 post.addEventListener('input',()=>{const p=post.value.trim();many=false;looking=/^\d{4}$/.test(p)?p:'';
 if(looking)look(p).catch(()=>{}).then(()=>{if(looking==p)looking=''})});
-if($('grid'))$('grid').addEventListener('change',()=>{many=false;const o=$('grid').selectedOptions[0];text('h_place',(post.value.trim()?post.value.trim()+' · ':'')+(o?o.text:''))});
+// The list has been seen, or something else chosen on it
+const settled=()=>{many=false;const o=$('grid').selectedOptions[0],p=post.value.trim();text('h_place',(p?'Postnummer '+p+' · ':'')+(o?o.text:''))};
+if($('grid'))$('grid').addEventListener('change',settled);
 form.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.type=='text'){e.preventDefault();e.target.blur()}});
 form.addEventListener('submit',async e=>{e.preventDefault();const b=$('save');b.disabled=true;b.textContent='Gemmer …';$('sent').hidden=true;
 for(let i=0;looking&&i<80;i++)await new Promise(r=>setTimeout(r,100));
-if(many){many=false;b.disabled=false;b.textContent='Gem';location.hash='s_place';$('grid').focus();return}
+if(many){settled();b.disabled=false;b.textContent='Gem';location.hash='s_place';$('grid').focus();return}
 const stop=new AbortController;setTimeout(()=>stop.abort(),2e4);
 try{const r=await fetch(location.href,{method:'POST',signal:stop.signal,body:new URLSearchParams(new FormData(form))});if(!r.ok)throw r.status;
 const t=await r.text();history.replaceState(null,'',location.pathname);document.open();document.write(t);document.close();scrollTo(0,0)}
@@ -417,7 +419,6 @@ look2=()=>{const w=document.querySelector('.sheet:target');main.forEach(e=>w?e.s
 if(w)w.querySelector('.pill').focus({preventScroll:true});else if(from)from.focus({preventScroll:true})};
 all('a[href^="#s_"]').forEach(a=>a.addEventListener('click',()=>{opened=1;from=a}));
 all('.top .pill').forEach(a=>a.addEventListener('click',e=>{if(opened){e.preventDefault();opened=0;history.back()}}));
-addEventListener('hashchange',()=>{look2();const o=$('grid')&&$('grid').selectedOptions[0];
-if(!location.hash.startsWith('#s_')&&many&&!looking){many=false;text('h_place','Postnummer '+post.value.trim()+' · '+(o?o.text:''))}});
+addEventListener('hashchange',e=>{look2();if(e.oldURL.endsWith('#s_place')&&many&&!looking)settled()});
 if($('first')&&!location.hash)setTimeout(()=>{opened=document.readyState=='complete';location.hash='s_place'},300)
 }</script></html>
